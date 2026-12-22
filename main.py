@@ -36,6 +36,9 @@ TIME_STOP_BARS = 36
 MAX_IMPACT_BPS = 45
 MAX_SLIPPAGE_BPS = 120
 COOLDOWN_BARS = 3
+# A close one tick over the channel is noise, not a breakout; the
+# dev-window replay showed those entries paying fees for nothing.
+MIN_BREAKOUT_BPS = 8
 
 _closes = {}
 _peak = {}
@@ -123,6 +126,8 @@ def on_batch(state, batch):
                 continue
             # Rank by breakout strength in basis points over the channel.
             strength = (close - high) * 10_000 // high
+            if strength < MIN_BREAKOUT_BPS:
+                continue
             candidates.append((strength, symbol))
         candidates.sort(reverse=True)
         for _strength, symbol in candidates[:open_slots]:
